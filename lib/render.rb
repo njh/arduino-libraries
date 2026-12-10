@@ -5,7 +5,7 @@ Templates = {}
 Dir.foreach('views') do |filename|
   if filename =~ /^(\w+)\.(\w+)\.erb$/
     template_key = $1.to_sym
-    Templates[template_key] = Tilt::ErubisTemplate.new(
+    Templates[template_key] = Tilt::ErubiTemplate.new(
       "views/#{filename}",
       :escape_html => true
     )

@@ -15,7 +15,7 @@ GEM
       sxp (~> 1.2)
       unicode-types (~> 1.7)
     equalizer (0.0.11)
-    erubis (2.7.0)
+    erubi (1.13.1)
     faraday (2.2.0)
       faraday-net_http (~> 2.0)
       ruby2_keywords (>= 0.0.4)
@@ -100,7 +100,7 @@ PLATFORMS
 
 DEPENDENCIES
   addressable
-  erubis
+  erubi (~> 1.13)
   faraday
   filesize
   json
