@@ -6,7 +6,7 @@ Bundler.require(:default)
 # Load the library data
 data = JSON.parse(
   File.read('library_index_with_github.json'),
-  {:symbolize_names => true}
+  symbolize_names: true
 )
 
 # Extract the fields we want in the search index

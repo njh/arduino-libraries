@@ -13,22 +13,22 @@ COPY_REPO_PROPERTIES = [
 # Load the library data
 data = JSON.parse(
   File.read('library_index_clean.json'),
-  {:symbolize_names => true}
+  symbolize_names: true
 )
 
 github_repos = JSON.parse(
   File.read('github_repos.json'),
-  {:symbolize_names => true}
+  symbolize_names: true
 )
 
 github_users = JSON.parse(
   File.read('github_users.json'),
-  {:symbolize_names => true}
+  symbolize_names: true
 )
 
 github_commits = JSON.parse(
   File.read('github_commits.json'),
-  {:symbolize_names => true}
+  symbolize_names: true
 )
 
 data[:libraries].each_pair do |key,library|

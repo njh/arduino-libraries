@@ -41,7 +41,7 @@ def get_github(path, parameters=nil)
   if response.content_type == 'application/json'
     JSON.parse(
       response.body,
-      {:symbolize_names => true}
+      symbolize_names: true
     )
   else
     response.body

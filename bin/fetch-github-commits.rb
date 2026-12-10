@@ -9,7 +9,7 @@ Bundler.require(:default)
 # Load the library data
 data = JSON.parse(
   File.read('library_index_clean.json'),
-  {:symbolize_names => true}
+  symbolize_names: true
 )
 
 Commits = {}
@@ -17,7 +17,7 @@ if File.exist?('github_commits.json') and !File.zero?('github_commits.json')
   begin
     Commits = JSON.parse(
       File.read('github_commits.json'),
-      {:symbolize_names => true}
+      symbolize_names: true
     )
   rescue JSON::ParserError => exp
     puts "Failed to parse existing commits file: #{exp}"

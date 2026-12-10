@@ -7,7 +7,7 @@ Bundler.require(:default)
 # Load the library data
 data = JSON.parse(
   File.read('library_index_with_github.json'),
-  {:symbolize_names => true}
+  symbolize_names: true
 )
 
 libraries = library_sort(data[:libraries], :release_date, 50)

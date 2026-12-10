@@ -8,7 +8,7 @@ Bundler.require(:default, :linkeddata)
 # Load the library data
 data = JSON.parse(
   File.read('library_index_with_github.json'),
-  {:symbolize_names => true}
+  symbolize_names: true
 )
 
 # Load the schema.org context data

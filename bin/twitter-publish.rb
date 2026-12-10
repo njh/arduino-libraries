@@ -13,7 +13,7 @@ SHORT_URL_LENGTH = 23
 # Load the library data
 data = JSON.parse(
   File.read('library_index_with_github.json'),
-  {:symbolize_names => true}
+  symbolize_names: true
 )
 
 # Get our recent tweets

@@ -17,7 +17,7 @@ VersionSecificKeys = [
 # Load the library data
 source_data = JSON.parse(
   File.read('library_index_raw.json'),
-  {:symbolize_names => true}
+  symbolize_names: true
 )
 
 # Load the overrides files - where the github repo name doesn't mark the library name

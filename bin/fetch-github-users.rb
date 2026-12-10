@@ -9,13 +9,13 @@ Bundler.require(:default)
 # Load the library data
 data = JSON.parse(
   File.read('library_index_clean.json'),
-  {:symbolize_names => true}
+  symbolize_names: true
 )
 
 if File.exist?('github_users.json')
   Users = JSON.parse(
     File.read('github_users.json'),
-    {:symbolize_names => true}
+    symbolize_names: true
   )
 else
   Users = {}
