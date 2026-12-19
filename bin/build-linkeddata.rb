@@ -69,7 +69,6 @@ data[:authors].each_pair do |key,author|
       'sameAs' => [author[:github]]
   }
 
-  jsonld['sameAs'] << "https://twitter.com/#{author[:twitter]}" unless author[:twitter].nil?
   jsonld['url'] = author[:homepage] unless author[:homepage].nil?
   jsonld['homeLocation'] = author[:location] unless author[:location].nil?
 

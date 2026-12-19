@@ -10,8 +10,6 @@ gem 'rake', '~> 13.4'
 gem 'semverly', '~> 1.0'
 gem 'tilt', '~> 2.10'
 
-gem 'twitter', '~> 8.3'
-
 group :development do
   gem 'webrick', '~> 1.9'
 end
