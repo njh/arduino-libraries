@@ -25,3 +25,7 @@ public/search-index.json
 public/types
 
 ansible/*.retry
+
+# SQLite database (not removed by 'rake clean')
+*.sqlite
+*.sqlite-journal

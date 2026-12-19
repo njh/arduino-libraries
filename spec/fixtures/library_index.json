@@ -1,0 +1,37 @@
+{
+  "libraries": [
+    {
+      "name": "RTClib",
+      "version": "1.0.0",
+      "author": "Jürgen Müller <jm@example.com>",
+      "maintainer": "Jürgen Müller <jm@example.com>",
+      "sentence": "A fork of Jeelab's fantastic RTC library",
+      "paragraph": "Works with DS1307, DS3231, PCF8523 and PCF8563.",
+      "website": "https://github.com/adafruit/RTClib",
+      "category": "Timing",
+      "architectures": ["*"],
+      "types": ["Recommended"],
+      "repository": "https://github.com/adafruit/RTClib.git",
+      "url": "https://downloads.arduino.cc/libraries/github.com/adafruit/RTClib-1.0.0.zip",
+      "archiveFileName": "RTClib-1.0.0.zip",
+      "size": 23456,
+      "checksum": "SHA-256:0123456789abcdef"
+    },
+    {
+      "name": "SD",
+      "version": "1.2.4",
+      "author": "Arduino, SparkFun",
+      "maintainer": "Arduino <info@arduino.cc>",
+      "sentence": "Enables reading and writing on SD cards.",
+      "website": "http://www.arduino.cc/en/Reference/SD",
+      "category": "Data Storage",
+      "architectures": ["*"],
+      "types": ["Arduino"],
+      "repository": "https://github.com/arduino-libraries/SD.git",
+      "url": "https://downloads.arduino.cc/libraries/github.com/arduino-libraries/SD-1.2.4.zip",
+      "archiveFileName": "SD-1.2.4.zip",
+      "size": 69089,
+      "checksum": "SHA-256:fedcba9876543210"
+    }
+  ]
+}

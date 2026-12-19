@@ -42,6 +42,22 @@ And then open the following URL in your browser: [http://localhost:3000/]
 The files that define what the pages look like are in the `views` folder.
 
 
+## Database
+
+The data is being moved from JSON files into a [SQLite] database (`database.sqlite`),
+using [Sequel] models in the `models` folder and migrations in the `migrate` folder.
+
+To create the database and load the Arduino Library Index into it:
+
+    $ bundle exec rake load:arduino_index
+
+Run `bundle exec rake -T` to list the other `db:` and `load:` tasks.
+
+To run the tests:
+
+    $ bundle exec rake spec
+
+
 ## Contributing
 
 Bug reports and pull requests are welcome on GitHub at https://github.com/njh/arduino-libraries. This project is intended to be a safe, welcoming space for collaboration, and contributors are expected to adhere to the [Contributor Covenant](http://contributor-covenant.org) code of conduct.
@@ -56,5 +72,7 @@ The gem is available as open source under the terms of the [MIT License].
 [arduinolibraries.info]:     https://arduinolibraries.info/
 [MIT License]:               http://opensource.org/licenses/MIT
 [Ruby]:                      https://www.ruby-lang.org/
+[Sequel]:                    https://sequel.jeremyevans.net/
+[SQLite]:                    https://www.sqlite.org/
 [Bundler]:                   http://bundler.io/
 [http://localhost:3000/]:    http://localhost:3000/
