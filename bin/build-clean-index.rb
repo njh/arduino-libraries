@@ -33,15 +33,6 @@ CSV.foreach('repos_extras.csv', :headers => true) do |row|
   end
 end
 
-author_extras = {}
-CSV.foreach('authors_extras.csv', :headers => true) do |row|
-  username = row['Username'].downcase
-  author_extras[username] ||= {}
-  row.to_hash.each_pair do |key,value|
-    author_extras[username][key.downcase.to_sym] = value
-  end
-end
-
 valid_licenses = {}
 spdx_licences = JSON.parse(File.read('spdx_licences.json'))
 spdx_licences['licenses'].each do |license|
@@ -185,15 +176,6 @@ data[:libraries].each_pair do |key, library|
   data[:authors][username][:github] = "https://github.com/#{username}"
   data[:authors][username][:libraries] ||= []
   data[:authors][username][:libraries] << key
-
-  extras = author_extras[username]
-  if extras.nil?
-    $stderr.puts "Warning: author not found in extras file: #{username}"
-  else
-    data[:authors][username][:twitter] = extras[:twitter]
-    data[:authors][username][:homepage] = fix_url(extras[:homepage])
-  end
-
 end
 
 

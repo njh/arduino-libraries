@@ -20,11 +20,6 @@ file 'library_index_raw.json' do |task|
   download(task.name, 'https://downloads.arduino.cc/libraries/library_index.json')
 end
 
-desc "Download extra information about authors"
-file 'authors_extras.csv' do |task|
-  download(task.name, 'https://docs.google.com/spreadsheets/d/1ARqkeEmVVApylSDVZ6s_97-YtvlklE8k05F2EOlO0MY/pub?gid=465469161&single=true&output=csv')
-end
-
 desc "Download extra information about repositories"
 file 'repos_extras.csv' do |task|
   download(task.name, 'https://docs.google.com/spreadsheets/d/1ARqkeEmVVApylSDVZ6s_97-YtvlklE8k05F2EOlO0MY/pub?gid=278607893&single=true&output=csv')
@@ -43,7 +38,7 @@ namespace :twitter do
 end
 
 desc "Create the clean index JSON file"
-file 'library_index_clean.json' => ['library_index_raw.json', 'authors_extras.csv', 'repos_extras.csv', 'spdx_licences.json'] do |task|
+file 'library_index_clean.json' => ['library_index_raw.json', 'repos_extras.csv', 'spdx_licences.json'] do |task|
   ruby 'bin/build-clean-index.rb'
 end
 
