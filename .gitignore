@@ -29,3 +29,6 @@ ansible/*.retry
 # SQLite database (not removed by 'rake clean')
 *.sqlite
 *.sqlite-journal
+
+# Local settings, such as GITHUB_API_TOKEN
+.env

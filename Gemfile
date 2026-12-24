@@ -2,6 +2,7 @@ source "https://rubygems.org"
 
 gem 'addressable', '~> 2.10'
 gem 'csv', '~> 3.3'
+gem 'dotenv', '~> 3.2'
 gem 'erubi', '~> 1.13'
 gem 'filesize', '~> 0.2'
 gem 'json', '~> 2.21' # json-ld 3.3 passes extra options that json 3.x rejects

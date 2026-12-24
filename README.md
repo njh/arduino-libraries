@@ -51,6 +51,16 @@ To create the database and load the Arduino Library Index into it:
 
     $ bundle exec rake load:arduino_index
 
+Then to add data about each library's repository, author and releases from the
+GitHub API (set `GITHUB_API_TOKEN` to get a higher rate limit). Rake loads environment
+variables from a `.env` file, if there is one, so you can put the token there:
+
+    GITHUB_API_TOKEN=ghp_...
+
+Then run:
+
+    $ bundle exec rake load:github
+
 Run `bundle exec rake -T` to list the other `db:` and `load:` tasks.
 
 To run the tests:
