@@ -99,7 +99,7 @@ end
 render(
   "authors/index.html",
   :authors,
-  :title => "List of Aurduino Library Authors",
+  :title => "List of Arduino Library Authors",
   :authors => authors
 )
 
