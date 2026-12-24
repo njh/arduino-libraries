@@ -22,6 +22,11 @@ class Version < Sequel::Model
     position.zero?
   end
 
+  # The page on GitHub for the commit that the version was tagged on
+  def github_url
+    "#{library.github_url}/commits/#{git_tag}" unless git_tag.nil?
+  end
+
   def to_s
     version
   end
@@ -37,6 +42,10 @@ end
 #  archive_file_name | varchar(255) |
 #  size              | INTEGER      |
 #  checksum          | varchar(255) |
+#  git_tag           | varchar(255) |
+#  git_sha           | varchar(255) |
+#  released_at       | timestamp    |
+#  github_fetched_at | timestamp    |
 # Indexes:
 #  sqlite_autoindex_versions_1        | UNIQUE (library_id, version)
 #  versions_library_id_position_index | (library_id, position)

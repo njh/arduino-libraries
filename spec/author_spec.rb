@@ -34,6 +34,11 @@ RSpec.describe Author do
       expect(author.to_s).to eql('Adafruit Industries')
     end
 
+    it 'prefers the name on their GitHub profile' do
+      author.update(profile_name: 'Adafruit')
+      expect(author.to_s).to eql('Adafruit')
+    end
+
     it 'falls back to the username if there is no name' do
       expect(Author.new(username: 'njh').to_s).to eql('njh')
     end

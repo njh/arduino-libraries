@@ -119,6 +119,7 @@ class ArduinoIndexLoader
       github_name: name,
       license_id: find_license(newest['license'])&.id
     )
+    reset_github_data(library) if repository_changed?(library)
     save_and_count(library, :libraries)
     sync_versions(library, entries)
 
@@ -188,6 +189,17 @@ class ArduinoIndexLoader
     license = @licenses[spdx_id.strip.downcase]
     @invalid_licenses[spdx_id] += 1 if license.nil?
     license
+  end
+
+  def repository_changed?(library)
+    !library.new? && library.changed_columns.intersect?([:github_owner, :github_name])
+  end
+
+  # Data fetched from a library's old repository is no longer correct,
+  # so clear it, so that it is fetched again from the new one
+  def reset_github_data(library)
+    library.set(stargazers_count: nil, forks_count: nil, github_license: nil, github_fetched_at: nil)
+    library.versions_dataset.update(git_tag: nil, git_sha: nil, released_at: nil, github_fetched_at: nil)
   end
 
   def sync_versions(library, entries)

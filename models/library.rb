@@ -71,22 +71,26 @@ end
 
 # Table: libraries
 # Columns:
-#  id              | INTEGER      | PRIMARY KEY AUTOINCREMENT
-#  key             | varchar(255) | NOT NULL
-#  name            | varchar(255) | NOT NULL
-#  author_name     | TEXT         |
-#  maintainer_name | TEXT         |
-#  sentence        | TEXT         |
-#  paragraph       | TEXT         |
-#  website         | TEXT         |
-#  repository_url  | TEXT         |
-#  category        | varchar(255) | NOT NULL
-#  types           | TEXT         | NOT NULL
-#  architectures   | TEXT         | NOT NULL
-#  author_id       | INTEGER      | NOT NULL
-#  github_owner    | varchar(255) | NOT NULL
-#  github_name     | varchar(255) | NOT NULL
-#  license_id      | INTEGER      |
+#  id                | INTEGER      | PRIMARY KEY AUTOINCREMENT
+#  key               | varchar(255) | NOT NULL
+#  name              | varchar(255) | NOT NULL
+#  author_name       | TEXT         |
+#  maintainer_name   | TEXT         |
+#  sentence          | TEXT         |
+#  paragraph         | TEXT         |
+#  website           | TEXT         |
+#  repository_url    | TEXT         |
+#  category          | varchar(255) | NOT NULL
+#  types             | TEXT         | NOT NULL
+#  architectures     | TEXT         | NOT NULL
+#  author_id         | INTEGER      | NOT NULL
+#  github_owner      | varchar(255) | NOT NULL
+#  github_name       | varchar(255) | NOT NULL
+#  license_id        | INTEGER      |
+#  stargazers_count  | INTEGER      |
+#  forks_count       | INTEGER      |
+#  github_license    | varchar(255) |
+#  github_fetched_at | timestamp    |
 # Indexes:
 #  libraries_author_id_index                | (author_id)
 #  libraries_category_index                 | (category)

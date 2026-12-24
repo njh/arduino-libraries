@@ -322,6 +322,30 @@ RSpec.describe ArduinoIndexLoader do
       expect(library.architectures).to eql(['esp32'])
     end
 
+    describe 'data fetched from GitHub' do
+      let(:fetched_at) { Time.utc(2024, 1, 10) }
+
+      before do
+        Library.dataset.update(stargazers_count: 5, github_license: 'MIT', github_fetched_at: fetched_at)
+        Version.dataset.update(git_tag: 'v1', git_sha: 'abc', github_fetched_at: fetched_at)
+      end
+
+      it 'is kept when the repository is the same' do
+        load(entries)
+        expect(Library.first(key: 'rt-clib').values).to include(stargazers_count: 5, github_fetched_at: fetched_at)
+        expect(Version.exclude(git_tag: 'v1').count).to eql(0)
+      end
+
+      it 'is cleared when the repository changes, so it is fetched again' do
+        moved = entries.map { |e| e['name'] == 'RTClib' ? e.merge('repository' => 'https://github.com/neworg/RTClib.git', 'website' => '') : e }
+        load(moved)
+        library = Library.first(key: 'rt-clib')
+        expect(library.values).to include(github_owner: 'neworg', stargazers_count: nil, github_license: nil, github_fetched_at: nil)
+        expect(library.versions.map(&:git_tag)).to eql([nil, nil])
+        expect(Library.first(key: 'sd').stargazers_count).to eql(5)
+      end
+    end
+
     describe 'when a library is removed from the index' do
       let!(:loader) do
         load([entry('SD', '1.0.0', category: 'Data Storage', types: ['Arduino'],
