@@ -47,8 +47,9 @@ def fix_url(url)
   return url
 end
 
+# Links to the text itself, unless a :href is given
 def link_to(text, attributes={})
-  attributes['href'] ||= text
+  attributes = {:href => text}.merge(attributes)
   str = attributes.to_a.map {|k,v| "#{k}='#{v}'"}.join(' ')
   "<a #{str}>#{text}</a>"
 end
