@@ -9,15 +9,15 @@
 
   <% libraries.each do |library| %>
   <entry>
-    <id>https://www.arduinolibraries.info/libraries/<%= library[:key] %>#v<%= library[:version] %></id>
-    <title><%= library[:name] %> v<%= library[:version] %> released</title>
+    <id>https://www.arduinolibraries.info/libraries/<%= library.key %>#v<%= library.latest_version %></id>
+    <title><%= library.name %> v<%= library.latest_version %> released</title>
     <author>
-      <name><%= library[:author] %></name>
+      <name><%= library.author_name %></name>
     </author>
-    <summary><%= library[:sentence] %></summary>
-    <link href="https://www.arduinolibraries.info/libraries/<%= library[:key] %>" rel="alternate" type="text/html" />
-    <published><%= library[:release_date] %></published>
-    <updated><%= library[:release_date] %></updated>
+    <summary><%= library.sentence %></summary>
+    <link href="https://www.arduinolibraries.info/libraries/<%= library.key %>" rel="alternate" type="text/html" />
+    <published><%= library.latest_version.released_at.iso8601 %></published>
+    <updated><%= library.latest_version.released_at.iso8601 %></updated>
   </entry>
 
   <% end %>

@@ -1,25 +1,24 @@
 
 <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
 
-<% sorted_architectures.each do |architecture| %>
+<% architectures.each do |architecture, libraries| %>
   <div class="panel panel-default">
     <div class="panel-heading" role="tab" id="heading-<%= architecture %>">
       <h4 class="panel-title">
         <a role="button" data-toggle="collapse" data-parent="#accordion" href="#collapse-<%= architecture %>" aria-expanded="true" aria-controls="collapse-<%= architecture %>">
           <%= architecture %>
         </a>
-        <small>(<%= architectures[architecture].count %> items)</small>
+        <small>(<%= libraries.count %> items)</small>
       </h4>
     </div>
 
     <div id="collapse-<%= architecture %>" class="panel-collapse collapse" role="tabpanel">
       <div class="panel-body">
         <table class="table">
-          <% architectures[architecture].sort.each do |key| %>
-            <% library = libraries[key.to_sym] %>
+          <% libraries.each do |library| %>
             <tr>
-              <td><%== link_to(library[:name], :href => "/libraries/#{key}") %></td>
-              <td><%== link_to(library[:github]) %></td>
+              <td><%== link_to(library.name, :href => library.path) %></td>
+              <td><%== link_to(library.github_url) %></td>
             </tr>
           <% end %>
         </table>

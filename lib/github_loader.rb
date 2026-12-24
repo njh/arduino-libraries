@@ -13,9 +13,9 @@ require_relative 'helpers'
 # hitting the API rate limit.
 #
 class GithubLoader
-  # Release dates are only looked up for the newest versions of each library,
+  # Release dates are only looked up for the versions shown on the website,
   # to limit the number of requests to the GitHub API
-  VERSION_LIMIT = 10
+  VERSION_LIMIT = Library::RECENT_VERSIONS
 
   attr_reader :stats
 

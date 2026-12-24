@@ -2,14 +2,14 @@
 
 require 'bundler/setup'
 require 'find'
-Bundler.require(:default)
+require 'nokogiri'
+require 'time'
+require_relative '../models'
 
-# Load the library data
-data = JSON.parse(
-  File.read('library_index_with_github.json'),
-  symbolize_names: true
+# The release date of the newest version of each library
+release_dates = Library.most_recent.select_hash(
+  Sequel[:libraries][:key], Sequel[:latest_version][:released_at]
 )
-
 
 File.open('public/sitemap.xml', 'wb') do |file|
   builder = Nokogiri::XML::Builder.new
@@ -27,9 +27,8 @@ File.open('public/sitemap.xml', 'wb') do |file|
       builder.url do
         builder.loc("https://www.arduinolibraries.info" + path)
         if path =~ %r|/libraries/(.+)|
-          library = data[:libraries][$1.to_sym]
-          if library and library[:versions].first[:release_date]
-            builder.lastmod(library[:versions].first[:release_date])
+          if release_dates[$1]
+            builder.lastmod(release_dates[$1].iso8601)
           end
         elsif path == '/'
           builder.lastmod(Time.now.utc.iso8601)

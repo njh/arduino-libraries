@@ -16,11 +16,11 @@
       <tr>
         <td><%= index + 1 %>.</td>
         <td>
-          <%== link_to(library[:name], :href => "/libraries/#{library[:key]}") %>
-          <small>v<%= library[:version] %></small>
+          <%== link_to(library.name, :href => library.path) %>
+          <small>v<%= library.latest_version %></small>
         </td>
         <td>
-          <i><%= days_ago(library[:release_date]) %></i>
+          <i><%= days_ago(library.latest_version.released_at) %></i>
         </td>
       </tr>
     <% end %>
@@ -36,8 +36,8 @@
     <% most_stars.each_with_index do |library, index| %>
       <tr>
         <td><%= index + 1 %>.</td>
-        <td><%== link_to(library[:name], :href => "/libraries/#{library[:key]}") %></td>
-        <td><%= library[:stargazers_count] %></td>
+        <td><%== link_to(library.name, :href => library.path) %></td>
+        <td><%= library.stargazers_count %></td>
       </tr>
     <% end %>
   </table>
@@ -52,8 +52,8 @@
     <% most_forked.each_with_index do |library, index| %>
       <tr>
         <td><%= index + 1 %>.</td>
-        <td><%== link_to(library[:name], :href => "/libraries/#{library[:key]}") %></td>
-        <td><%= library[:forks] %></td>
+        <td><%== link_to(library.name, :href => library.path) %></td>
+        <td><%= library.forks_count %></td>
       </tr>
     <% end %>
   </table>
@@ -70,9 +70,9 @@
     <small class="glyphicon glyphicon-book" aria-hidden="true"></small>
   </h2>
   <ul>
-    <% @categories.keys.sort.each do |category| %>
+    <% @categories.each_key do |category| %>
       <li>
-        <%== link_to(category, :href => "/categories/#{category.to_s.keyize}") %>
+        <%== link_to(category, :href => "/categories/#{category.keyize}") %>
         (<%= @categories[category].count %>)
       </li>
     <% end %>
@@ -85,9 +85,9 @@
     <small class="glyphicon glyphicon-tags" aria-hidden="true"></small>
   </h2>
   <ul>
-    <% @types.keys.sort.each do |type| %>
+    <% @types.each_key do |type| %>
       <li>
-        <%== link_to(type, :href => "/types/#{type.to_s.keyize}") %>
+        <%== link_to(type, :href => "/types/#{type.keyize}") %>
         (<%= @types[type].count %>)
       </li>
     <% end %>
@@ -98,9 +98,9 @@
     <small class="glyphicon glyphicon-copyright-mark" aria-hidden="true"></small>
   </h2>
   <ul>
-    <% @licenses.keys.sort.each do |license| %>
+    <% @licenses.each_key do |license| %>
       <li>
-        <%== link_to(license.to_s.gsub('-',' '), :href => "/licenses/#{license.to_s.keyize}") %>
+        <%== link_to(license.gsub('-',' '), :href => "/licenses/#{license.keyize}") %>
         (<%= @licenses[license].count %>)
       </li>
     <% end %>
@@ -113,9 +113,9 @@
     <small class="glyphicon glyphicon-home" aria-hidden="true"></small>
   </h2>
   <ul>
-    <% @architectures.keys.sort.each do |architecture| %>
+    <% @architectures.each_key do |architecture| %>
       <li>
-        <%== link_to(architecture, :href => "/architectures/#{architecture.to_s.keyize}") %>
+        <%== link_to(architecture, :href => "/architectures/#{architecture.keyize}") %>
         (<%= @architectures[architecture].count %>)
       </li>
     <% end %>
@@ -126,5 +126,5 @@
 
 <p style="padding-top: 50px">
   ... or you can view all <%== link_to("#{@count} libraries", :href => "/libraries") %>, or 
-  <%== link_to("#{@authors.count} authors", :href => "/authors") %> in a great big long list.
+  <%== link_to("#{@author_count} authors", :href => "/authors") %> in a great big long list.
 </p>

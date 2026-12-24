@@ -1,23 +1,23 @@
-<% if library[:paragraph].nil? || library[:paragraph].index(library[:sentence]).nil? %>
-<p class="sentence"><%= library[:sentence] %></p>
+<% if library.paragraph.nil? || library.paragraph.index(library.sentence).nil? %>
+<p class="sentence"><%= library.sentence %></p>
 <% end %>
 
 <dl class="dl-horizontal">
-  <dt>Author</dt>         <dd><%== link_to(library[:author], :href => "/authors/#{library[:username]}") %></dd>
-  <% if library[:maintainer] != library[:author] %>
-  <dt>Maintainer</dt>     <dd><%= library[:maintainer] %></dd>
+  <dt>Author</dt>         <dd><%== link_to(library.author_name, :href => library.author.path) %></dd>
+  <% if library.maintainer_name != library.author_name %>
+  <dt>Maintainer</dt>     <dd><%= library.maintainer_name %></dd>
   <% end %>
-  <dt>Website</dt>        <dd><%== link_to(library[:website]) %></dd>
-  <% if library[:github] != library[:website] %>
-  <dt>Github</dt>         <dd><%== link_to(library[:github]) %></dd>
+  <dt>Website</dt>        <dd><%== link_to(library.website) %></dd>
+  <% if library.github_url != library.website %>
+  <dt>Github</dt>         <dd><%== link_to(library.github_url) %></dd>
   <% end %>
-  <dt>Category</dt>       <dd><%== link_to_category(library[:category]) %></dd>
-  <dt>License</dt>        <dd><%== link_to_license(library[:license]) %></dd>
-  <dt>Library Type</dt>   <dd><%== pretty_list(library[:types]) %></dd>
-  <dt>Architectures</dt>  <dd><%== pretty_list(library[:architectures]) %></dd>
+  <dt>Category</dt>       <dd><%== link_to_category(library.category) %></dd>
+  <dt>License</dt>        <dd><%== link_to_license(library.license_name) %></dd>
+  <dt>Library Type</dt>   <dd><%== pretty_list(library.types) %></dd>
+  <dt>Architectures</dt>  <dd><%== pretty_list(library.architectures) %></dd>
 </dl>
 
-<p class="paragraph"><%= library[:paragraph] %></p>
+<p class="paragraph"><%= library.paragraph %></p>
 
 <h2>Downloads</h2>
 <table class="table table-striped table-condensed">
@@ -30,17 +30,17 @@
   </thead>
   
   <tbody>
-  <% library[:versions].each do |version| %>
+  <% library.recent_versions.each do |version| %>
     <tr>
-      <td><%== link_to(version[:archiveFileName], :href => version[:url]) %></td>
+      <td><%== link_to(version.archive_file_name, :href => version.url) %></td>
       <td>
-        <% if version[:release_date] %>
-          <%== link_to(Time.parse(version[:release_date]).strftime('%Y-%m-%d'), :href => version[:github]) %>
+        <% if version.released_at %>
+          <%== link_to(version.released_at.strftime('%Y-%m-%d'), :href => version.github_url) %>
         <% else %>
           
         <% end %>
       </td>
-      <td><%= format_filesize(version[:size]) %></td>
+      <td><%= format_filesize(version.size) %></td>
     </tr>
   <% end %>
   </tbody>

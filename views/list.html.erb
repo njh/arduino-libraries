@@ -1,11 +1,10 @@
 <p><%== synopsis %></p>
 
 <table class="table">
-  <% keys.sort.each do |key| %>
-    <% library = libraries[key] %>
+  <% libraries.each do |library| %>
     <tr>
-      <td><%== link_to(library[:name], :href => "/libraries/#{key}") %></td>
-      <td><%= library[:sentence] %></td>
+      <td><%== link_to(library.name, :href => library.path) %></td>
+      <td><%= library.sentence %></td>
     </tr>
   <% end %>
 </table>

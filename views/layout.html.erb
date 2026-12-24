@@ -55,8 +55,8 @@
           <li class="dropdown">
             <a href="/categories" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Categories <span class="caret"></span></a>
             <ul class="dropdown-menu">
-              <% @categories.keys.sort.each do |category| %>
-                <li><%== link_to(category, :href => "/categories/#{category.to_s.keyize}") %></li>
+              <% @categories.each_key do |category| %>
+                <li><%== link_to(category, :href => "/categories/#{category.keyize}") %></li>
               <% end %>
             </ul>
           </li>
@@ -65,8 +65,8 @@
           <li class="dropdown">
             <a href="/types" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Types <span class="caret"></span></a>
             <ul class="dropdown-menu">
-              <% @types.keys.sort.each do |type| %>
-                <li><%== link_to(type, :href => "/types/#{type.to_s.keyize}") %></li>
+              <% @types.each_key do |type| %>
+                <li><%== link_to(type, :href => "/types/#{type.keyize}") %></li>
               <% end %>
             </ul>
           </li>
@@ -75,8 +75,8 @@
           <li class="dropdown">
             <a href="/architectures" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Architectures <span class="caret"></span></a>
             <ul class="dropdown-menu">
-              <% @architectures.keys.sort.each do |architecture| %>
-                <li><%== link_to(architecture, :href => "/architectures/#{architecture.to_s.keyize}") %></li>
+              <% @architectures.each_key do |architecture| %>
+                <li><%== link_to(architecture, :href => "/architectures/#{architecture.keyize}") %></li>
               <% end %>
             </ul>
           </li>

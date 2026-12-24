@@ -1,16 +1,11 @@
 #!/usr/bin/env ruby
 
 require 'bundler/setup'
-require './lib/helpers'
-Bundler.require(:default)
+require 'time'
+require 'tilt'
+require_relative '../models'
 
-# Load the library data
-data = JSON.parse(
-  File.read('library_index_with_github.json'),
-  symbolize_names: true
-)
-
-libraries = library_sort(data[:libraries], :release_date, 50)
+libraries = Library.most_recent.limit(50).eager(:latest_version).all
 
 template = Tilt::ErubiTemplate.new("views/feed.xml.erb", :escape_html => true)
   

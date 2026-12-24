@@ -5,9 +5,16 @@ class Library < Sequel::Model
   # They are converted to lower case, as the index has lots of variations.
   ARCHITECTURE_NAME = /\A\w+\z/
 
+  # Only licences that look like an SPDX identifier get their own page
+  LICENSE_NAME = /\A[\w\-.]+\z/
+
+  # The number of versions of each library that are shown on the website
+  RECENT_VERSIONS = 10
+
   many_to_one :author
   many_to_one :license
   one_to_many :versions, order: :position
+  one_to_many :recent_versions, class: :Version, order: :position, conditions: Sequel[:position] < RECENT_VERSIONS
   one_to_one :latest_version, class: :Version, conditions: { position: 0 }
 
   dataset_module do
@@ -21,6 +28,27 @@ class Library < Sequel::Model
 
     def with_architecture(name)
       where(json_each(:architectures).where(Sequel.function(:lower, :value) => name.downcase).exists)
+    end
+
+    # Libraries with a licence, given its SPDX identifier
+    def with_license(name)
+      where(license_name_sql => name)
+    end
+
+    # Libraries with a release date for their newest version, most recent first
+    def most_recent
+      association_join(:latest_version)
+        .exclude(Sequel[:latest_version][:released_at] => nil)
+        .order(Sequel.desc(Sequel[:latest_version][:released_at]), Sequel[:libraries][:key])
+        .select_all(:libraries)
+    end
+
+    def most_starred
+      exclude(stargazers_count: nil).order(Sequel.desc(:stargazers_count), :key)
+    end
+
+    def most_forked
+      exclude(forks_count: nil).order(Sequel.desc(:forks_count), :key)
     end
 
     # The sorted list of categories used by the libraries
@@ -40,10 +68,27 @@ class Library < Sequel::Model
         .select_map(:value).grep(ARCHITECTURE_NAME).map(&:downcase).uniq.sort
     end
 
+    # The sorted list of licences used by the libraries
+    def license_names
+      distinct.select_map(license_name_sql).compact.grep(LICENSE_NAME).sort
+    end
+
+    # Library#license_name, as an SQL expression
+    def license_name_sql
+      spdx_id = License.where(Sequel[:licenses][:id] => Sequel[:libraries][:license_id]).select(:spdx_id)
+      Sequel.function(:coalesce, spdx_id, Sequel[:libraries][:github_license])
+    end
+
     # The values in a JSON array column of each library, as a table
     def json_each(column)
       db.from(Sequel.function(:json_each, Sequel[:libraries][column]))
     end
+  end
+
+  # The SPDX identifier of the licence given in the index,
+  # or else the licence that GitHub detected in the repository
+  def license_name
+    license&.spdx_id || github_license
   end
 
   # The architectures that have their own page: single words, in lower case

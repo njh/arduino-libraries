@@ -1,15 +1,9 @@
 #!/usr/bin/env ruby
 
 require 'bundler/setup'
-require './lib/helpers'
-Bundler.require(:default, :linkeddata)
-
-
-# Load the library data
-data = JSON.parse(
-  File.read('library_index_with_github.json'),
-  symbolize_names: true
-)
+require 'fileutils'
+require_relative '../models'
+Bundler.require(:linkeddata)
 
 # Load the schema.org context data
 JSON::LD::Context.add_preloaded(
@@ -19,39 +13,39 @@ JSON::LD::Context.add_preloaded(
 
 FileUtils.mkdir_p("public/libraries")
 
-data[:libraries].each_pair do |key,library|
-  newest = library[:versions].first
+Library.order(:key).eager(:latest_version, :license).all.each do |library|
+  newest = library.latest_version
 
   jsonld = {
       '@context' => 'http://schema.org/',
       '@type' => 'SoftwareApplication',
-      'name' => library[:name],
-      'description' => library[:sentence],
-      'url' => library[:website],
+      'name' => library.name,
+      'description' => library.sentence,
+      'url' => library.website,
       'author' => {
         '@type' => 'Person',
-        'name' => library[:author],
+        'name' => library.author_name,
       },
-      'applicationCategory' => library[:category],
+      'applicationCategory' => library.category,
       'operatingSystem' => 'Arduino',
-      'downloadUrl' => newest[:url],
-      'softwareVersion' => newest[:version],
-      'fileSize' => newest[:size].to_i / 1024,
+      'downloadUrl' => newest.url,
+      'softwareVersion' => newest.version,
+      'fileSize' => newest.size.to_i / 1024,
   }
 
-  if newest[:release_date]
-    jsonld['datePublished'] = Time.parse(newest[:release_date]).strftime('%Y-%m-%d')
+  if newest.released_at
+    jsonld['datePublished'] = newest.released_at.strftime('%Y-%m-%d')
   end
 
-  if library[:license]
-    jsonld['license'] = "https://spdx.org/licenses/"+library[:license]
+  if library.license_name
+    jsonld['license'] = "https://spdx.org/licenses/"+library.license_name
   end
 
-  File.open("public/libraries/#{key}.json", 'wb') do |file|
+  File.open("public/libraries/#{library.key}.json", 'wb') do |file|
     file.write JSON.pretty_generate(jsonld)
   end
 
-  RDF::Turtle::Writer.open("public/libraries/#{key}.ttl") do |writer|
+  RDF::Turtle::Writer.open("public/libraries/#{library.key}.ttl") do |writer|
     JSON::LD::API.toRdf(jsonld) do |statement|
       writer << statement
     end
@@ -61,22 +55,22 @@ end
 
 FileUtils.mkdir_p("public/authors")
 
-data[:authors].each_pair do |key,author|
+Author.order(:username).each do |author|
   jsonld = {
       '@context' => 'http://schema.org/',
       '@type' => 'Person',
-      'name' => author[:name],
-      'sameAs' => [author[:github]]
+      'name' => author.to_s,
+      'sameAs' => [author.github_url]
   }
 
-  jsonld['url'] = author[:homepage] unless author[:homepage].nil?
-  jsonld['homeLocation'] = author[:location] unless author[:location].nil?
+  jsonld['url'] = author.homepage unless author.homepage.nil?
+  jsonld['homeLocation'] = author.location unless author.location.nil?
 
-  File.open("public/authors/#{key}.json", 'wb') do |file|
+  File.open("public/authors/#{author.username}.json", 'wb') do |file|
     file.write JSON.pretty_generate(jsonld)
   end
 
-  RDF::Turtle::Writer.open("public/authors/#{key}.ttl") do |writer|
+  RDF::Turtle::Writer.open("public/authors/#{author.username}.ttl") do |writer|
     JSON::LD::API.toRdf(jsonld) do |statement|
       writer << statement
     end

@@ -98,6 +98,31 @@ RSpec.describe Library do
     end
   end
 
+  describe '#recent_versions' do
+    it 'returns the 10 newest versions, newest first' do
+      11.downto(0) { |position| create_version(library, "1.#{11 - position}.0", position: position) }
+      expect(library.recent_versions.map(&:version)).to eql(11.downto(2).map { |minor| "1.#{minor}.0" })
+    end
+  end
+
+  describe '#license_name' do
+    let(:mit) { License.create(spdx_id: 'MIT', name: 'MIT License') }
+
+    it 'returns the licence from the index' do
+      library.update(license_id: mit.id, github_license: 'GPL-3.0')
+      expect(library.license_name).to eql('MIT')
+    end
+
+    it 'falls back to the licence detected by GitHub' do
+      library.update(github_license: 'GPL-3.0')
+      expect(library.license_name).to eql('GPL-3.0')
+    end
+
+    it 'returns nil if the licence is not known' do
+      expect(library.license_name).to be_nil
+    end
+  end
+
   describe '#types' do
     it 'stores the list of types' do
       library.update(types: ['Official', 'Recommended'])
@@ -156,6 +181,49 @@ RSpec.describe Library do
 
       it 'does not match the wildcard architecture' do
         expect(Library.with_architecture('esp32').count).to eql(0)
+      end
+    end
+
+    describe 'licences' do
+      before do
+        mit = License.create(spdx_id: 'MIT', name: 'MIT License')
+        Library.first(key: 'rtclib').update(license_id: mit.id, github_license: 'GPL-3.0')
+        Library.first(key: 'sd').update(github_license: 'MIT')
+      end
+
+      it '.with_license uses the index, or else the licence detected by GitHub' do
+        expect(Library.with_license('MIT').select_order_map(:key)).to eql(['rtclib', 'sd'])
+        expect(Library.with_license('GPL-3.0').count).to eql(0)
+      end
+
+      it '.license_names returns the sorted list of licences in use' do
+        Library.first(key: 'servo').update(github_license: 'Apache-2.0')
+        expect(Library.license_names).to eql(['Apache-2.0', 'MIT'])
+      end
+
+      it '.license_names leaves out licences that cannot have their own page' do
+        Library.first(key: 'servo').update(github_license: 'GPL-3.0+')
+        expect(Library.license_names).to eql(['MIT'])
+      end
+    end
+
+    describe '.most_recent' do
+      it 'sorts by the release date of the newest version, leaving out libraries without one' do
+        { 'rtclib' => Time.utc(2023, 5, 1), 'sd' => Time.utc(2024, 1, 1), 'servo' => nil }.each do |key, time|
+          library = Library.first(key: key)
+          create_version(library, '2.0.0', position: 0, released_at: time)
+          create_version(library, '1.0.0', position: 1, released_at: Time.utc(2025, 1, 1))
+        end
+        expect(Library.most_recent.map(&:key)).to eql(['sd', 'rtclib'])
+      end
+    end
+
+    describe '.most_starred and .most_forked' do
+      it 'sort with the most first, leaving out libraries that have not been fetched' do
+        Library.first(key: 'rtclib').update(stargazers_count: 5, forks_count: 30)
+        Library.first(key: 'servo').update(stargazers_count: 20, forks_count: 4)
+        expect(Library.most_starred.map(&:key)).to eql(['servo', 'rtclib'])
+        expect(Library.most_forked.map(&:key)).to eql(['rtclib', 'servo'])
       end
     end
 

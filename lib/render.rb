@@ -1,3 +1,4 @@
+require 'fileutils'
 require 'tilt'
 
 # Load the ERB templates

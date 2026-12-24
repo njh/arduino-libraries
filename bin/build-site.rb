@@ -1,23 +1,19 @@
 #!/usr/bin/env ruby
 
 require 'bundler/setup'
-require './lib/helpers'
-require './lib/render'
-Bundler.require(:default)
+require_relative '../models'
+require_relative '../lib/render'
 
+libraries = Library.order(:key)
+authors = Author.order(:username).eager(:libraries).all
 
-# Load the library data
-data = JSON.parse(
-  File.read('library_index_with_github.json'),
-  symbolize_names: true
-)
-
-@count = data[:libraries].keys.count
-@types = data[:types]
-@categories = data[:categories]
-@architectures = data[:architectures]
-@licenses = data[:licenses]
-@authors = data[:authors]
+# The libraries in each of the sections, used by the menus and the homepage too
+@count = libraries.count
+@types = libraries.type_names.to_h { |name| [name, libraries.with_type(name).all] }
+@categories = libraries.category_names.to_h { |name| [name, libraries.in_category(name).all] }
+@architectures = libraries.architecture_names.to_h { |name| [name, libraries.with_architecture(name).all] }
+@licenses = libraries.license_names.to_h { |name| [name, libraries.with_license(name).all] }
+@author_count = authors.count
 
 render(
   'index.html',
@@ -25,9 +21,9 @@ render(
   :title => "Arduino Library List",
   :description => "A catalogue of the #{@count} Arduino Libraries",
   :rss_url => "https://www.arduinolibraries.info/feed.xml",
-  :most_recent => library_sort(data[:libraries], :release_date),
-  :most_stars => library_sort(data[:libraries], :stargazers_count),
-  :most_forked => library_sort(data[:libraries], :forks)
+  :most_recent => Library.most_recent.limit(10).eager(:latest_version).all,
+  :most_stars => Library.most_starred.limit(10).all,
+  :most_forked => Library.most_forked.limit(10).all
 )
 
 render(
@@ -36,55 +32,67 @@ render(
   :title => 'All Libraries',
   :synopsis => "A list of the <i>#{@count}</i> "+
                "libraries registered in the Arduino Library Manager.",
-  :keys => data[:libraries].keys,
-  :libraries => data[:libraries]
+  :libraries => libraries.all
 )
 
-data[:types].each_pair do |type,libraries|
+@types.each_pair do |type,libraries|
   render(
-    "types/#{type.to_s.keyize}/index.html",
+    "types/#{type.keyize}/index.html",
     :list,
     :title => type,
     :synopsis => "A list of the <i>#{libraries.count}</i> "+
                  "libraries of the type #{type}.",
-    :keys => libraries.map {|key| key.to_sym},
-    :libraries => data[:libraries]
+    :libraries => libraries
   )
 end
 
-data[:categories].each_pair do |category,libraries|
+@categories.each_pair do |category,libraries|
   render(
-    "categories/#{category.to_s.keyize}/index.html",
+    "categories/#{category.keyize}/index.html",
     :list,
     :title => category,
     :synopsis => "A list of the <i>#{libraries.count}</i> "+
                  "libraries in the category #{category}.",
-    :keys => libraries.map {|key| key.to_sym},
-    :libraries => data[:libraries]
+    :libraries => libraries
   )
 end
 
-data[:architectures].each_pair do |architecture,libraries|
+@architectures.each_pair do |architecture,libraries|
   render(
-    "architectures/#{architecture.to_s.keyize}/index.html",
+    "architectures/#{architecture.keyize}/index.html",
     :list,
     :title => architecture.capitalize,
     :synopsis => "A list of the <i>#{libraries.count}</i> "+
                  "libraries in the architecture #{architecture}.",
-    :keys => libraries.map {|key| key.to_sym},
-    :libraries => data[:libraries]
+    :libraries => libraries
   )
 end
 
-data[:licenses].each_pair do |license,libraries|
+# A page listing each spelling of the architectures separately (AVR and avr),
+# to help find mistakes in the index
+variants = {}
+libraries.each do |library|
+  library.architectures.grep(Library::ARCHITECTURE_NAME).each do |architecture|
+    variants[architecture] ||= []
+    variants[architecture] << library
+  end
+end
+
+render(
+  "architecture-variants.html",
+  :architecture_variants,
+  :title => "List of library architecture variants",
+  :architectures => variants.sort_by { |name, libraries| [-libraries.count, name] }
+)
+
+@licenses.each_pair do |license,libraries|
   render(
-    "licenses/#{license.to_s.keyize}/index.html",
+    "licenses/#{license.keyize}/index.html",
     :list,
-    :title => license.to_s.gsub('-',' '),
+    :title => license.gsub('-',' '),
     :synopsis => "A list of the <i>#{libraries.count}</i> "+
                  "libraries that are licensed with the #{link_to_license(license)} license.",
-    :keys => libraries.map {|key| key.to_sym},
-    :libraries => data[:libraries]
+    :libraries => libraries
   )
 end
 
@@ -92,28 +100,26 @@ render(
   "authors/index.html",
   :authors,
   :title => "List of Aurduino Library Authors",
-  :authors => data[:authors]
+  :authors => authors
 )
 
-data[:authors].each_pair do |username,author|
+authors.each do |author|
   render(
-    "authors/#{username}/index.html",
+    "authors/#{author.username}/index.html",
     :author,
-    :title => author[:name],
-    :username => username,
+    :title => author.to_s,
     :author => author,
-    :jsonld => File.read("public/authors/#{username}.json"),
-    :libraries => data[:libraries]
+    :jsonld => File.read("public/authors/#{author.username}.json", encoding: 'UTF-8')
   )
 end
 
-data[:libraries].each_pair do |key,library|
+libraries.eager(:author, :license, :recent_versions).all.each do |library|
   render(
-    "libraries/#{key}/index.html",
+    "libraries/#{library.key}/index.html",
     :show,
-    :title => library[:name],
-    :description => library[:sentence],
-    :jsonld => File.read("public/libraries/#{key}.json"),
+    :title => library.name,
+    :description => library.sentence,
+    :jsonld => File.read("public/libraries/#{library.key}.json", encoding: 'UTF-8'),
     :library => library
   )
 end

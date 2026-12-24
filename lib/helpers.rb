@@ -1,3 +1,5 @@
+require 'filesize'
+
 class String
   def keyize
     self.gsub(/([A-Z]+)([A-Z][a-z])/,'\1-\2').
@@ -8,8 +10,8 @@ class String
 end
 
 
-def days_ago(timestamp)
-  days = (Time.now - Time.parse(timestamp)) / 86400
+def days_ago(time)
+  days = (Time.now - time) / 86400
   if days <= 1
     'today'
   elsif days <= 2
@@ -76,14 +78,6 @@ end
 
 def format_filesize(bytes)
   Filesize.new(bytes).pretty
-end
-
-def library_sort(libraries, key, limit=10)
-  libraries.values.
-    reject {|library| library[key].nil?}.
-    sort_by {|library| library[key]}.
-    reverse.
-    slice(0, limit)
 end
 
 def strip_html(html)
