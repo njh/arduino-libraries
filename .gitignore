@@ -1,16 +1,10 @@
 # Downloaded from Google Docs
 repos_extras.csv
 
-library_index_raw.json
-library_index_clean.json
-library_index_with_github.json
+library_index.json
 
 schema_org_context.json
 spdx_licences.json
-
-github_commits.json
-github_repos.json
-github_users.json
 
 public/architectures
 public/architecture-variants.html

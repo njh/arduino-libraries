@@ -13,7 +13,7 @@ def download(filename, url, accept=nil)
 end
 
 desc "Download the Library Index JSON file from arduino.cc"
-file 'library_index_raw.json' do |task|
+file 'library_index.json' do |task|
   download(task.name, 'https://downloads.arduino.cc/libraries/library_index.json')
 end
 

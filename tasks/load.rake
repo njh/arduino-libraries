@@ -5,7 +5,7 @@ namespace :load do
   end
 
   desc "Load the Arduino Library Index into the database"
-  task :arduino_index => ['db:migrate', :licenses, 'library_index_raw.json', 'repos_extras.csv'] do
+  task :arduino_index => ['db:migrate', :licenses, 'library_index.json', 'repos_extras.csv'] do
     ruby 'bin/load-arduino-index.rb'
   end
 

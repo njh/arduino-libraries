@@ -7,4 +7,4 @@ require 'bundler/setup'
 require_relative '../models'
 require_relative '../lib/arduino_index_loader'
 
-ArduinoIndexLoader.load_files('library_index_raw.json', 'repos_extras.csv')
+ArduinoIndexLoader.load_files('library_index.json', 'repos_extras.csv')

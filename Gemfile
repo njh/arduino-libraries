@@ -1,6 +1,5 @@
 source "https://rubygems.org"
 
-gem 'addressable', '~> 2.10'
 gem 'csv', '~> 3.3'
 gem 'dotenv', '~> 3.2'
 gem 'erubi', '~> 1.13'
